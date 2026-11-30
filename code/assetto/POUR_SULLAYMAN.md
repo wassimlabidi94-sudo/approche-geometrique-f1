@@ -10,6 +10,16 @@ télémétrie. Ça prend **dix minutes**.
 
 Le script **ne conduit pas** et ne touche pas à tes commandes. Il écoute, c'est tout.
 
+Tu n'as à le faire **qu'une fois** : l'adhérence dépend de la voiture, pas du
+circuit. Ce que tu mesures sur Indianapolis vaut aussi pour Monza et les autres.
+
+> **Checklist avant de commencer** — coche les cinq, dans l'ordre :
+> - [ ] `config.yml` : `track: "indianapolis_sp"` et `car: "dallara_f317"`
+> - [ ] Assetto Corsa lancé, **Practice**, même circuit et même voiture
+> - [ ] la voiture est en piste (pas dans les menus)
+> - [ ] le terminal est ouvert dans le bon environnement Python (celui du gym)
+> - [ ] `MESURER_ADHERENCE.bat` lancé, il affiche « Connecte. Roule ! »
+
 ---
 
 ## 1. Régler le circuit et la voiture
@@ -57,19 +67,45 @@ C'est le point important : le script mesure le **maximum** que la voiture
 encaisse. Si tu roules tranquillement, on mesurera « tranquille » et notre IA
 sera réglée trop prudente. Quelques sorties de piste ne gênent pas, continue.
 
-**5 tours suffisent.** Pendant que tu roules, le script affiche toutes les
-2 secondes le nombre de points et les valeurs trouvées — tu peux voir
-l'adhérence monter au fur et à mesure que tu attaques.
+**5 tours suffisent.**
+
+*Ce que tu dois voir pendant que tu roules*, une ligne toutes les 2 secondes :
+
+```
+    1240 points | 218.4 km/h | lateral 14.80 m/s2 | freinage 12.30 m/s2
+```
+
+Les deux derniers chiffres doivent **monter** au fil des tours, au fur et à
+mesure que tu attaques. S'ils stagnent, c'est que tu ne vas pas assez loin —
+freine plus tard. S'ils ne bougent pas du tout et que le nombre de points
+n'augmente pas non plus, le script ne reçoit rien : arrête et dis-le-nous.
+
+**Passe aussi par les virages lents, pas seulement les courbes rapides.** La
+voiture colle beaucoup plus à haute vitesse à cause de l'appui aérodynamique,
+et c'est la valeur dans les virages **lents** qui nous sert de réglage. Si tu ne
+fais que des courbes à fond, il nous manquera justement le chiffre important.
 
 ## 5. Arrêter et envoyer
 
 **Ctrl+C** dans la fenêtre du script. Il affiche un résumé du genre :
 
 ```
-  ADHERENCE_LATERALE      15.80   (on avait mis 11.0)
+  ADHERENCE_LATERALE      14.08   (on avait mis 11.0)
   ACCELERATION_MAX         5.10   (on avait mis 3.5)
   FREINAGE_MAX            14.20   (on avait mis 10.0)
+
+  adherence laterale selon la vitesse :
+    0-100 km/h      14.08 m/s2   (1050 points)
+    100-180 km/h    17.59 m/s2   (1833 points)
+    180-250 km/h    21.11 m/s2   (1613 points)
+    250-400 km/h    23.85 m/s2   (1180 points)
 ```
+
+Si la colonne du milieu monte comme ci-dessus, c'est bon signe : c'est l'appui
+aérodynamique, et ça veut dire que tu as bien attaqué à toutes les vitesses.
+Si la tranche `0-100 km/h` est absente, tu n'es jamais passé assez lentement —
+c'est justement celle qu'il nous faut, donc refais un tour en passant par les
+parties lentes.
 
 et enregistre un fichier dans **`mesures/`**, par exemple
 `adherence_indianapolis_sp_dallara_f317_20261130_153000.json`.

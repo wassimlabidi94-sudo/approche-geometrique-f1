@@ -55,14 +55,39 @@ def resume(mesures):
         return None
     a_lat, a_long = a_lat[bon], a_long[bon]
 
+    v = v[bon]
+
+    # ATTENTION A L'APPUI AERODYNAMIQUE.
+    # Une F3 colle d'autant plus qu'elle va vite : a 250 km/h elle peut
+    # encaisser bien plus qu'a 80. Si on prenait le maximum sur tout le
+    # tour, on mesurerait l'adherence des lignes droites et l'agent
+    # croirait l'avoir aussi dans les virages lents — ou il sortirait.
+    # On mesure donc PAR TRANCHE DE VITESSE, et on garde la valeur des
+    # virages lents comme reglage, qui est la plus prudente.
+    tranches = [(0, 100), (100, 180), (180, 250), (250, 400)]
+    par_vitesse = {}
+    for bas, haut in tranches:
+        dedans = (v * 3.6 >= bas) & (v * 3.6 < haut)
+        if dedans.sum() >= 30:
+            par_vitesse["%d-%d km/h" % (bas, haut)] = {
+                "adherence_laterale": float(np.percentile(a_lat[dedans], 99)),
+                "points": int(dedans.sum()),
+            }
+
     # Le 99e centile plutot que le maximum : un seul point aberrant
     # (un trottoir, un choc) suffirait a fausser le maximum.
+    lentes = par_vitesse.get("0-100 km/h") or par_vitesse.get("100-180 km/h")
+    adherence_reglage = (lentes["adherence_laterale"] if lentes
+                         else float(np.percentile(a_lat, 99)))
+
     return {
-        "ADHERENCE_LATERALE": float(np.percentile(a_lat, 99)),
+        "ADHERENCE_LATERALE": adherence_reglage,
         "ACCELERATION_MAX": float(np.percentile(a_long[a_long > 0], 99))
                             if (a_long > 0).any() else None,
         "FREINAGE_MAX": float(-np.percentile(a_long[a_long < 0], 1))
                         if (a_long < 0).any() else None,
+        "adherence_par_vitesse": par_vitesse,
+        "adherence_toutes_vitesses": float(np.percentile(a_lat, 99)),
         "vitesse_max_kmh": float(np.max(v) * 3.6),
         "points_utilises": int(bon.sum()),
     }
@@ -183,6 +208,15 @@ if __name__ == "__main__":
         print("  %-22s %6.2f   (on avait mis %.1f)"
               % ("FREINAGE_MAX", r["FREINAGE_MAX"], 10.0))
     print()
+    if r["adherence_par_vitesse"]:
+        print("  adherence laterale selon la vitesse :")
+        for tranche, d in r["adherence_par_vitesse"].items():
+            print("    %-14s %6.2f m/s2   (%d points)"
+                  % (tranche, d["adherence_laterale"], d["points"]))
+        print("  (elle monte avec la vitesse = appui aerodynamique ;")
+        print("   on garde la valeur des virages lents pour le reglage)")
+        print()
+
     print("  vitesse max atteinte : %.0f km/h" % r["vitesse_max_kmh"])
     print("  %d points de mesure gardes" % r["points_utilises"])
     print()
