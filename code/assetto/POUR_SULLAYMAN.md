@@ -38,6 +38,15 @@ c'est sur Indianapolis que notre IA sait rouler.
 Dans le jeu, charge **le même circuit et la même voiture**. Si les deux ne
 correspondent pas, la mesure ne vaut rien.
 
+> **Attention, il y a plusieurs Indianapolis dans Assetto.** Le nôtre est
+> **l'ovale** : 4065 m, quatre virages relevés, aucune épingle. Les versions
+> « road course » ont des chicanes et ne correspondent pas à notre fichier.
+>
+> Tu n'as pas à deviner : **au lancement, le script compare la longueur du tour
+> et le rayon du virage le plus serré** entre ce que le jeu a chargé et notre
+> fichier. S'il ne reconnaît pas le tracé, il te le dit et te demande si tu veux
+> continuer. S'il affiche « Circuit et voiture corrects », tu peux y aller.
+
 ## 2. Lancer une session
 
 Assetto Corsa → **Practice** (pas une course) → Indianapolis → Dallara F317 →

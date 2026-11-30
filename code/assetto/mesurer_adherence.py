@@ -40,6 +40,121 @@ def charger_client():
     return client, config
 
 
+def verifier_circuit(client, config):
+    """compare ce que le JEU a charge avec ce qu'on attend.
+
+    Il existe plusieurs Indianapolis dans Assetto (l'ovale et le circuit
+    routier). Si le joueur charge le mauvais, la geometrie ne correspond
+    a rien et toute la mesure part a la poubelle sans qu'on le voie.
+    """
+    attendu_piste = str(config.AssettoCorsa.track)
+    attendu_voiture = str(config.AssettoCorsa.car)
+    try:
+        infos = client.simulation_management.get_static_info()
+    except Exception as e:
+        print("  (impossible de lire les infos du jeu : %s)" % e)
+        return True
+
+    piste = str(infos.get("TrackName", "?"))
+    config_piste = str(infos.get("TrackConfiguration", "") or "")
+    voiture = str(infos.get("CarModel", "?"))
+    print("  Le jeu a charge   : %s%s  /  %s"
+          % (piste, ("/" + config_piste) if config_piste else "", voiture))
+    print("  config.yml attend : %s  /  %s" % (attendu_piste, attendu_voiture))
+
+    # Le nom ne suffit pas : "indianapolis" peut designer l'ovale ou le
+    # circuit routier, qui n'ont rien a voir. On compare donc la LONGUEUR
+    # du tour entre ce que le jeu a charge et notre fichier csv.
+    sys.path.insert(0, os.path.join(ICI, "..", "simulateur"))
+    from circuit import Circuit
+    try:
+        nous = Circuit(attendu_piste).longueur
+    except Exception as e:
+        print("  (notre fichier de circuit est introuvable : %s)" % e)
+        return True
+
+    try:
+        ti = client.simulation_management.get_track_info()
+        axe = np.array(ti["fast_lane"])[:, :2]
+        pas = np.hypot(np.diff(axe[:, 0]), np.diff(axe[:, 1]))
+        jeu = float(pas.sum())
+    except Exception as e:
+        print("  (impossible de mesurer le circuit du jeu : %s)" % e)
+        return True
+
+    ecart = abs(jeu - nous) / max(nous, 1.0)
+    print("  Longueur du tour  : %.0f m dans le jeu, %.0f m dans notre fichier"
+          % (jeu, nous))
+
+    # La longueur seule ne suffit pas : a Indianapolis, l'ovale (4065 m) et
+    # le circuit routier (3925 m) ne different que de 3 %. Ce qui les separe
+    # vraiment, c'est le virage le plus serre : 180 m de rayon pour l'ovale,
+    # 20 a 60 m des qu'il y a une epingle.
+    def rayon_mini_de(points):
+        p = np.asarray(points, dtype=float)
+        # on reechantillonne tous les metres pour que la courbure ait un sens
+        d = np.concatenate([[0.0], np.cumsum(
+            np.hypot(np.diff(p[:, 0]), np.diff(p[:, 1])))])
+        u = np.arange(0, d[-1], 1.0)
+        x = np.interp(u, d, p[:, 0])
+        y = np.interp(u, d, p[:, 1])
+        # lissage, sinon le bruit du trace donne des rayons absurdes
+        k = np.ones(9) / 9.0
+        x = np.convolve(x, k, mode="same")
+        y = np.convolve(y, k, mode="same")
+        x1, y1 = np.gradient(x), np.gradient(y)
+        x2, y2 = np.gradient(x1), np.gradient(y1)
+        c = np.abs(x1 * y2 - y1 * x2) / np.maximum((x1**2 + y1**2)**1.5, 1e-9)
+        c = c[20:-20]                      # on jette les bords du lissage
+        # 99e centile de la courbure = le virage le plus serre, sans les
+        # points aberrants
+        return 1.0 / max(np.percentile(c, 99), 1e-6)
+
+    try:
+        r_jeu = rayon_mini_de(axe)
+        r_nous = Circuit(attendu_piste).rayon_mini()
+        print("  Virage le plus serre : rayon %.0f m dans le jeu, %.0f m "
+              "dans notre fichier" % (r_jeu, r_nous))
+    except Exception:
+        r_jeu, r_nous = None, None
+
+    mauvais_trace = (r_jeu is not None and r_nous is not None
+                     and (r_jeu < 0.5 * r_nous or r_jeu > 2.0 * r_nous))
+
+    if ecart > 0.05 or mauvais_trace:
+        print()
+        print("  ATTENTION : ce n'est pas le meme trace.")
+        if ecart > 0.05:
+            print("    -> %.0f %% d'ecart sur la longueur du tour."
+                  % (100 * ecart))
+        if mauvais_trace:
+            print("    -> le virage le plus serre ne correspond pas :")
+            print("       %.0f m dans le jeu contre %.0f m attendus."
+                  % (r_jeu, r_nous))
+        print("    -> notre indianapolis_sp est l'OVALE : %.0f m, quatre" % nous)
+        print("       virages releves, rayon mini %.0f m, aucune epingle."
+              % (r_nous or 180))
+        print("       Si tu vois des chicanes ou une epingle, tu as charge")
+        print("       le circuit routier. Prends l'ovale.")
+        print()
+        rep = input("  Continuer quand meme ? (o/N) ").strip().lower()
+        return rep.startswith("o")
+
+    def simplifier(x):
+        return x.lower().replace("-", "").replace("_", "").replace(" ", "")
+
+    if simplifier(voiture) != simplifier(attendu_voiture):
+        print()
+        print("  ATTENTION : la voiture du jeu n'est pas celle du config.yml.")
+        print("  La mesure ne vaudra que pour %s." % voiture)
+        print()
+        rep = input("  Continuer quand meme ? (o/N) ").strip().lower()
+        return rep.startswith("o")
+
+    print("  Circuit et voiture corrects.")
+    return True
+
+
 def resume(mesures):
     """des mesures brutes aux trois constantes de reglages.py"""
     if len(mesures) < 50:
@@ -121,7 +236,17 @@ if __name__ == "__main__":
         print("    - config.yml a le bon circuit et la bonne voiture")
         sys.exit(1)
 
-    print("  Connecte. Roule !")
+    print("  Connecte.")
+    print()
+    if not verifier_circuit(client, config):
+        print("  Arret. Corrige le circuit ou la voiture et relance.")
+        try:
+            client.close()
+        except Exception:
+            pass
+        sys.exit(1)
+    print()
+    print("  Roule !")
     print()
 
     mesures = []
