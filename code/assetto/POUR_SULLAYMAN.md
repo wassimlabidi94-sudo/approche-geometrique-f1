@@ -117,8 +117,9 @@ Si la tranche `0-100 km/h` est absente, tu n'es jamais passé assez lentement �
 c'est justement celle qu'il nous faut, donc refais un tour en passant par les
 parties lentes.
 
-et enregistre un fichier dans **`mesures/`**, par exemple
-`adherence_indianapolis_sp_dallara_f317_20261130_153000.json`.
+et enregistre **deux** fichiers dans `mesures/` : le resume
+(`adherence_....json`) et les points bruts (`points_....csv`). Envoie **les
+deux** — avec le brut on peut refaire les calculs sans te redemander un tour.
 
 **Envoie ce fichier à Wassim** (ou `git add mesures/ && git commit && git push`
 si tu as accepté l'invitation sur le dépôt).

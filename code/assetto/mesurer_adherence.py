@@ -353,19 +353,35 @@ if __name__ == "__main__":
         except Exception:
             pass
 
-    r = resume(mesures)
-    if not r:
-        print()
-        print("  Pas assez de donnees exploitables (%d points)." % len(mesures))
-        print("  Relance et roule plus longtemps.")
-        sys.exit(1)
-
     dossier = os.path.join(ICI, "..", "..", "mesures")
     os.makedirs(dossier, exist_ok=True)
     quand = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
     piste = str(config.AssettoCorsa.track)
     voiture = str(config.AssettoCorsa.car)
-    nom = os.path.join(dossier, "adherence_%s_%s_%s.json" % (piste, voiture, quand))
+    base = "%s_%s_%s" % (piste, voiture, quand)
+    nom = os.path.join(dossier, "adherence_%s.json" % base)
+
+    # ON ENREGISTRE D'ABORD LES POINTS BRUTS, avant tout calcul.
+    # La premiere mesure qu'on a faite ne contenait que le resume : quand on
+    # s'est rendu compte qu'une constante etait fausse, il n'y avait plus rien
+    # a recalculer et il a fallu redemander un tour a Sullayman. Avec le brut
+    # on peut refaire les calculs autant de fois qu'on veut sans rejouer.
+    brut = os.path.join(dossier, "points_%s.csv" % base)
+    with open(brut, "w", encoding="utf-8") as f:
+        f.write("t,v_ms,a_lat,a_long\n")
+        for m in mesures:
+            f.write("%.4f,%.4f,%.4f,%.4f\n"
+                    % (m["t"], m["v"], m["a_lat"], m["a_long"]))
+    print()
+    print("  points bruts enregistres : %s  (%d lignes)"
+          % (os.path.basename(brut), len(mesures)))
+
+    r = resume(mesures)
+    if not r:
+        print()
+        print("  Pas assez de donnees exploitables (%d points)." % len(mesures))
+        print("  Le brut est quand meme garde : envoie-le, on regardera.")
+        sys.exit(1)
 
     r["circuit"] = piste
     r["voiture"] = voiture
