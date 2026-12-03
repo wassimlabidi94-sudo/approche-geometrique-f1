@@ -282,14 +282,30 @@ if __name__ == "__main__":
     mesures = []
     yaw_av, t_av, v_av = None, None, None
     dernier_affichage = time.time()
+    champs_montres = False
+    recus = 0
 
     try:
         while True:
             tel = client.step_sim()
             if tel is None:
                 continue
+            recus += 1
 
-            t = float(tel.get("currentTime", 0.0))
+            # Au premier message, on montre ce que le jeu envoie vraiment.
+            # Les noms de champs varient d'une version a l'autre du plugin,
+            # et sans ca on cherche a l'aveugle quand rien ne s'enregistre.
+            if not champs_montres:
+                champs_montres = True
+                print("  champs recus du jeu : %s"
+                      % ", ".join(sorted(tel.keys())[:25]))
+                print()
+
+            # On prend l'horloge de la machine et non celle du jeu : si le
+            # champ currentTime manque ou reste fige, aucune mesure n'est
+            # gardee et on ne comprend pas pourquoi. La telemetrie arrive en
+            # temps reel, donc les deux horloges se valent ici.
+            t = time.perf_counter()
             yaw = float(tel.get("yaw", 0.0))
             v = float(tel.get("speed", 0.0)) / 3.6      # km/h -> m/s
 
@@ -318,8 +334,9 @@ if __name__ == "__main__":
                              r["ADHERENCE_LATERALE"],
                              r["FREINAGE_MAX"] or 0.0))
                 else:
-                    print("  %6d points  (roule un peu pour demarrer...)"
-                          % len(mesures))
+                    print("  %6d points gardes sur %d messages recus "
+                          "| %5.1f km/h  (roule...)"
+                          % (len(mesures), recus, v * 3.6))
 
     except KeyboardInterrupt:
         print()
