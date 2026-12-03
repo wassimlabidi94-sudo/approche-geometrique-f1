@@ -15,12 +15,14 @@ class Recompense:
                  malus_sortie=R.MALUS_SORTIE,
                  malus_volant=R.MALUS_VOLANT,
                  malus_lenteur=R.MALUS_LENTEUR,
-                 bonus_tour=R.BONUS_TOUR):
+                 bonus_tour=R.BONUS_TOUR,
+                 malus_ecart=R.MALUS_ECART):
         self.bonus_avance = bonus_avance
         self.malus_sortie = malus_sortie
         self.malus_volant = malus_volant
         self.malus_lenteur = malus_lenteur
         self.bonus_tour = bonus_tour
+        self.malus_ecart = malus_ecart
         self.reinitialiser()
 
     def reinitialiser(self):
@@ -67,6 +69,17 @@ class Recompense:
 
         # --- 4. le temps coute un peu : rester immobile ne paie pas ---
         note -= self.malus_lenteur
+
+        # --- 5. rester pres du milieu de la piste ---
+        # Sans chrono a defendre, il n'y a plus de raison de couper les
+        # virages : au milieu, la marge est maximale des deux cotes. On
+        # compte l'ecart en PART de la place disponible, sinon une piste
+        # large serait penalisee comme une piste etroite.
+        if self.malus_ecart:
+            bord = (voiture.circuit.largeur(voiture.s) / 2
+                    - voiture.demi_largeur)
+            part = abs(voiture.ecart) / max(bord, 0.1)
+            note -= self.malus_ecart * part * dt
 
         self.total += note
         return note, fini

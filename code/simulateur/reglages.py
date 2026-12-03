@@ -81,6 +81,14 @@ BONUS_TOUR = 20.0
 # Empeche la solution "je reste a l'arret, comme ca je ne sors jamais".
 MALUS_LENTEUR = 0.0002
 
+# Ce qu'elle perd en s'eloignant du milieu de la piste, par seconde et
+# en part de la place disponible (0 = collee a l'axe, 1 = au bord).
+# A 0, elle coupe les virages pour gagner des metres, ce qui est le bon
+# comportement quand on cherche le chrono. Au-dessus, elle reste au
+# milieu, la ou la marge est maximale des deux cotes : c'est ce qu'on
+# veut pour boucler n'importe quel circuit sans toucher un mur.
+MALUS_ECART = 0.0
+
 
 # =====================================================================
 #  3. LA VOITURE
@@ -116,6 +124,12 @@ CIRCUITS_ENTRAINEMENT = ("indianapolis_sp", "monza")
 #   et surtout des traces generes au hasard, pour la generalisation
 
 CIRCUIT_TEST = "ks_laguna_seca"  # jamais vu pendant l'entrainement
+
+# Plafond de vitesse en km/h, ou None pour ne pas brider.
+# Bridee, la voiture garde une marge d'adherence enorme partout sauf dans
+# les virages tres serres : boucler un circuit inconnu devient beaucoup
+# plus facile qu'a la limite. On perd le chrono, on gagne la robustesse.
+VITESSE_MAX_AUTORISEE = None
 
 DUREE_MAX_ESSAI = 240.0          # secondes avant d'arreter un essai
 #   plus long -> elle apprend a enchainer, mais chaque essai coute plus cher

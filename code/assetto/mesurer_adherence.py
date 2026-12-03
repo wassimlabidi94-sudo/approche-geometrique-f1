@@ -21,12 +21,42 @@ import datetime
 import numpy as np
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-# le dossier d'installation du pont vers le jeu
-GYM = os.path.join(ICI, "..", "..", "..", "Installation", "assetto_corsa_gym")
+
+
+def trouver_gym():
+    """ou est installe assetto_corsa_gym ?
+
+    Chacun l'a range ailleurs sur son disque. On regarde donc dans
+    l'ordre : la variable d'environnement ASSETTO_GYM si elle existe,
+    puis quelques emplacements habituels autour du depot.
+    """
+    pistes = []
+    if os.environ.get("ASSETTO_GYM"):
+        pistes.append(os.environ["ASSETTO_GYM"])
+    pistes += [
+        os.path.join(ICI, "..", "..", "..", "Installation", "assetto_corsa_gym"),
+        os.path.join(ICI, "..", "..", "Installation", "assetto_corsa_gym"),
+        os.path.join(ICI, "..", "..", "assetto_corsa_gym"),
+        os.path.join(ICI, "..", "..", "..", "assetto_corsa_gym"),
+        os.path.join(ICI, "..", "..", "..", "..", "assetto_corsa_gym"),
+    ]
+    for d in pistes:
+        d = os.path.abspath(d)
+        if os.path.isdir(os.path.join(d, "assetto_corsa_gym", "AssettoCorsaEnv")):
+            return d
+    return None
 
 
 def charger_client():
     """ouvre la connexion avec le jeu, sans prendre les commandes"""
+    GYM = trouver_gym()
+    if GYM is None:
+        raise RuntimeError(
+            "dossier assetto_corsa_gym introuvable.\n"
+            "  Lance le script en indiquant ou il est, par exemple :\n"
+            '    set ASSETTO_GYM=C:\\chemin\\vers\\assetto_corsa_gym\n'
+            "    python mesurer_adherence.py")
+    print("  gym trouve : %s" % GYM)
     sys.path.insert(0, os.path.abspath(GYM))
     sys.path.insert(0, os.path.abspath(os.path.join(GYM, "assetto_corsa_gym")))
     from omegaconf import OmegaConf

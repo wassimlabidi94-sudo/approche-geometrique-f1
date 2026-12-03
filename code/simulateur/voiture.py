@@ -70,6 +70,13 @@ class Voiture:
         a_long = accelerateur * self.a_acc_max * dispo - frein * self.a_frein_max * dispo
         self.v = max(self.v + a_long * dt, 0.5)   # jamais tout a fait a l'arret
 
+        # Plafond de vitesse. Sert au mode "robuste" : en bridant la voiture,
+        # la marge d'adherence devient enorme partout sauf dans les virages
+        # vraiment serres, et apprendre a boucler un circuit inconnu devient
+        # beaucoup plus simple qu'a la limite. Mettre None pour ne pas brider.
+        if R.VITESSE_MAX_AUTORISEE is not None:
+            self.v = min(self.v, R.VITESSE_MAX_AUTORISEE / 3.6)
+
         # --- 3. on deplace la voiture le long de la piste ---
         k = self.circuit.courbure(self.s)
         # vitesse d'avancement le long de l'axe (corrigee par la courbure)
