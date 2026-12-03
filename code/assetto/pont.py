@@ -89,7 +89,9 @@ class Pont:
         s, ecart, cap = self._ou_suis_je(tel)
 
         yaw = float(tel["yaw"])
-        vitesse_kmh = float(tel["speed"])          # le jeu donne des km/h
+        # le champ "speed" du gym est en m/s (ac_env.py le multiplie par
+        # 3.6 pour l'afficher), alors que notre etat.py attend des km/h
+        vitesse_kmh = float(tel["speed"]) * 3.6
         t = float(tel.get("currentTime", 0.0))
 
         # angle de la voiture PAR RAPPORT a la piste, pas dans le monde
@@ -137,9 +139,10 @@ if __name__ == "__main__":
           % (p.circuit.longueur, p.circuit.rayon_mini()))
 
     # une voiture au quart du tour, 1 m a droite de l'axe, a 200 km/h
+    # (le jeu envoie des m/s : 55,6 m/s = 200 km/h)
     faux = {"NormalizedSplinePosition": 0.25,
             "world_position_x": 0.0, "world_position_y": 0.0,
-            "yaw": 0.0, "speed": 200.0, "currentTime": 0.0}
+            "yaw": 0.0, "speed": 55.6, "currentTime": 0.0}
     ax, ay = p.circuit.point(0.25 * p.circuit.longueur)
     cap = p.circuit.direction(0.25 * p.circuit.longueur)
     faux["world_position_x"] = ax - np.sin(cap) * 1.0

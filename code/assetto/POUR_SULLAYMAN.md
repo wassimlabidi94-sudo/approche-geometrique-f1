@@ -11,10 +11,14 @@ télémétrie. Ça prend **dix minutes**.
 Le script **ne conduit pas** et ne touche pas à tes commandes. Il écoute, c'est tout.
 
 Tu n'as à le faire **qu'une fois** : l'adhérence dépend de la voiture, pas du
-circuit. Ce que tu mesures sur Indianapolis vaut aussi pour Monza et les autres.
+circuit. **Mais il faut un circuit avec des virages lents** : la voiture colle
+beaucoup plus à haute vitesse (appui aérodynamique), et c'est justement la valeur
+dans les virages lents qui nous sert de réglage. L'ovale d'Indianapolis ne vaut
+rien pour ça — il n'a aucune épingle. Prends **`ks_barcelona-layout_gp`** (le
+circuit par défaut du config) ou n'importe quel circuit normal.
 
 > **Checklist avant de commencer** — coche les cinq, dans l'ordre :
-> - [ ] `config.yml` : `track: "indianapolis_sp"` et `car: "dallara_f317"`
+> - [ ] `config.yml` : `track: "ks_barcelona-layout_gp"` et `car: "dallara_f317"`
 > - [ ] Assetto Corsa lancé, **Practice**, même circuit et même voiture
 > - [ ] la voiture est en piste (pas dans les menus)
 > - [ ] le terminal est ouvert dans le bon environnement Python (celui du gym)
@@ -28,28 +32,25 @@ Ouvre `Installation/assetto_corsa_gym/config.yml` et vérifie ces deux lignes
 dans la section `AssettoCorsa` :
 
 ```yaml
-  track: "indianapolis_sp"
+  track: "ks_barcelona-layout_gp"
   car:   "dallara_f317"
 ```
 
-Le circuit par défaut est `ks_barcelona-layout_gp` — **il faut le changer**,
-c'est sur Indianapolis que notre IA sait rouler.
+C'est le circuit par défaut, tu n'as donc rien à changer. Pour **la mesure
+d'adhérence** on veut un circuit avec des épingles, pas l'ovale d'Indianapolis.
+(C'est seulement quand on fera *rouler l'IA* qu'il faudra Indianapolis.)
 
 Dans le jeu, charge **le même circuit et la même voiture**. Si les deux ne
 correspondent pas, la mesure ne vaut rien.
 
-> **Attention, il y a plusieurs Indianapolis dans Assetto.** Le nôtre est
-> **l'ovale** : 4065 m, quatre virages relevés, aucune épingle. Les versions
-> « road course » ont des chicanes et ne correspondent pas à notre fichier.
->
-> Tu n'as pas à deviner : **au lancement, le script compare la longueur du tour
-> et le rayon du virage le plus serré** entre ce que le jeu a chargé et notre
-> fichier. S'il ne reconnaît pas le tracé, il te le dit et te demande si tu veux
-> continuer. S'il affiche « Circuit et voiture corrects », tu peux y aller.
+> **Le script va te dire qu'il ne reconnaît pas le circuit — c'est normal.** Il
+> compare le tracé chargé avec notre fichier Indianapolis ; sur Barcelone ça ne
+> correspond pas. Réponds **oui** pour continuer : pour mesurer l'adhérence, le
+> tracé n'a aucune importance, seule la voiture compte.
 
 ## 2. Lancer une session
 
-Assetto Corsa → **Practice** (pas une course) → Indianapolis → Dallara F317 →
+Assetto Corsa → **Practice** (pas une course) → Barcelone → Dallara F317 →
 tu démarres. Le plugin du projet doit être actif, comme pour vos tests habituels.
 
 ## 3. Lancer le script

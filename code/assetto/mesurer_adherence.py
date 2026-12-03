@@ -307,7 +307,13 @@ if __name__ == "__main__":
             # temps reel, donc les deux horloges se valent ici.
             t = time.perf_counter()
             yaw = float(tel.get("yaw", 0.0))
-            v = float(tel.get("speed", 0.0)) / 3.6      # km/h -> m/s
+            # ATTENTION : le champ "speed" du gym est en METRES PAR SECONDE,
+            # pas en km/h (voir ac_env.py, qui fait speed * 3.6 pour
+            # afficher des km/h). On l'avait divise par 3.6 : toutes les
+            # vitesses et toutes les accelerations etaient 3,6 fois trop
+            # petites, et le filtre "v > 15" ne gardait en fait que les
+            # points au-dessus de 194 km/h.
+            v = float(tel.get("speed", 0.0))            # deja en m/s
 
             if yaw_av is not None and t > t_av:
                 dt = t - t_av
