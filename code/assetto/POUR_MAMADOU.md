@@ -11,9 +11,8 @@ télémétrie. Ça prend **dix minutes**.
 Le script **ne conduit pas** et ne touche pas à tes commandes. Il écoute, c'est tout.
 
 Tu n'as à le faire **qu'une fois** : l'adhérence dépend de la voiture, pas du
-circuit. Prends **`ks_barcelona-layout_gp`** (le circuit par défaut du config) ou
-n'importe quel circuit normal, du moment qu'il a des virages lents et des
-virages rapides.
+circuit. On a mis **Monza**, qui a ce qu'il faut : des virages lents (les deux
+Variantes) et des virages rapides.
 
 > Bon point avec l'Abarth 500 : contrairement à une F3, elle n'a pas d'appui
 > aérodynamique. Son adhérence ne change donc presque pas avec la vitesse, et la
