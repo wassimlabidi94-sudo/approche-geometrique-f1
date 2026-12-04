@@ -20,7 +20,7 @@ virages rapides.
 > mesure est beaucoup plus simple à réussir.
 
 > **Checklist avant de commencer** — coche les cinq, dans l'ordre :
-> - [ ] `config.yml` : `track: "ks_barcelona-layout_gp"` et `car: "abarth500"`
+> - [ ] `config.yml` : `track: "monza"` et `car: "abarth500"`
 > - [ ] Assetto Corsa lancé, **Practice**, même circuit et même voiture
 > - [ ] la voiture est en piste (pas dans les menus)
 > - [ ] le terminal est ouvert dans le bon environnement Python (celui du gym)
@@ -34,25 +34,25 @@ Ouvre `Installation/assetto_corsa_gym/config.yml` et vérifie ces deux lignes
 dans la section `AssettoCorsa` :
 
 ```yaml
-  track: "ks_barcelona-layout_gp"
+  track: "monza"
   car:   "abarth500"
 ```
 
-C'est le circuit par défaut, tu n'as donc rien à changer. Pour **la mesure
-d'adhérence** on veut un circuit avec des épingles, pas l'ovale d'Indianapolis.
-(C'est seulement quand on fera *rouler l'IA* qu'il faudra Indianapolis.)
+Monza est parfait pour ça : les deux Variantes sont lentes et les lignes droites
+sont longues, donc tu couvres toute la plage de vitesse en un seul tour.
 
 Dans le jeu, charge **le même circuit et la même voiture**. Si les deux ne
 correspondent pas, la mesure ne vaut rien.
 
-> **Le script va te dire qu'il ne reconnaît pas le circuit — c'est normal.** Il
-> compare le tracé chargé avec notre fichier Indianapolis ; sur Barcelone ça ne
-> correspond pas. Réponds **oui** pour continuer : pour mesurer l'adhérence, le
-> tracé n'a aucune importance, seule la voiture compte.
+> **Au démarrage le script vérifie le circuit** en comparant la longueur du tour
+> et le rayon du virage le plus serré avec notre fichier. On a Monza dans notre
+> simulateur (5788 m contre 5793 m dans le jeu), donc il devrait afficher
+> « Circuit et voiture corrects ». S'il râle quand même, réponds **oui** : pour
+> mesurer l'adhérence le tracé n'a aucune importance, seule la voiture compte.
 
 ## 2. Lancer une session
 
-Assetto Corsa → **Practice** (pas une course) → Barcelone → Abarth 500 →
+Assetto Corsa → **Practice** (pas une course) → Monza → Abarth 500 →
 tu démarres. Le plugin du projet doit être actif, comme pour vos tests habituels.
 
 ## 3. Lancer le script
@@ -92,7 +92,9 @@ mesure que tu attaques. S'ils stagnent, c'est que tu ne vas pas assez loin —
 freine plus tard. S'ils ne bougent pas du tout et que le nombre de points
 n'augmente pas non plus, le script ne reçoit rien : arrête et dis-le-nous.
 
-**Passe aussi par les virages lents, pas seulement les courbes rapides.** La
+**Passe par les deux Variantes en attaquant, pas seulement par les lignes
+droites.** Sur Monza la tentation c'est de faire des tours de ligne droite à
+fond ; or c'est la valeur dans les chicanes qui nous sert de réglage. La
 voiture colle beaucoup plus à haute vitesse à cause de l'appui aérodynamique,
 et c'est la valeur dans les virages **lents** qui nous sert de réglage. Si tu ne
 fais que des courbes à fond, il nous manquera justement le chiffre important.
