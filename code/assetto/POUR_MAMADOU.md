@@ -1,6 +1,6 @@
 # Mesurer l'adhérence de la voiture — mode d'emploi
 
-Salut Sullayman. On a besoin d'une chose de ta part : **savoir ce que la
+Salut Mamadou. On a besoin d'une chose de ta part : **savoir ce que la
 voiture encaisse réellement dans Assetto Corsa.**
 
 Notre IA a appris dans un simulateur simplifié où on lui a dit « tu as 11 m/s²
@@ -11,14 +11,16 @@ télémétrie. Ça prend **dix minutes**.
 Le script **ne conduit pas** et ne touche pas à tes commandes. Il écoute, c'est tout.
 
 Tu n'as à le faire **qu'une fois** : l'adhérence dépend de la voiture, pas du
-circuit. **Mais il faut un circuit avec des virages lents** : la voiture colle
-beaucoup plus à haute vitesse (appui aérodynamique), et c'est justement la valeur
-dans les virages lents qui nous sert de réglage. L'ovale d'Indianapolis ne vaut
-rien pour ça — il n'a aucune épingle. Prends **`ks_barcelona-layout_gp`** (le
-circuit par défaut du config) ou n'importe quel circuit normal.
+circuit. Prends **`ks_barcelona-layout_gp`** (le circuit par défaut du config) ou
+n'importe quel circuit normal, du moment qu'il a des virages lents et des
+virages rapides.
+
+> Bon point avec l'Abarth 500 : contrairement à une F3, elle n'a pas d'appui
+> aérodynamique. Son adhérence ne change donc presque pas avec la vitesse, et la
+> mesure est beaucoup plus simple à réussir.
 
 > **Checklist avant de commencer** — coche les cinq, dans l'ordre :
-> - [ ] `config.yml` : `track: "ks_barcelona-layout_gp"` et `car: "dallara_f317"`
+> - [ ] `config.yml` : `track: "ks_barcelona-layout_gp"` et `car: "abarth500"`
 > - [ ] Assetto Corsa lancé, **Practice**, même circuit et même voiture
 > - [ ] la voiture est en piste (pas dans les menus)
 > - [ ] le terminal est ouvert dans le bon environnement Python (celui du gym)
@@ -33,7 +35,7 @@ dans la section `AssettoCorsa` :
 
 ```yaml
   track: "ks_barcelona-layout_gp"
-  car:   "dallara_f317"
+  car:   "abarth500"
 ```
 
 C'est le circuit par défaut, tu n'as donc rien à changer. Pour **la mesure
@@ -50,7 +52,7 @@ correspondent pas, la mesure ne vaut rien.
 
 ## 2. Lancer une session
 
-Assetto Corsa → **Practice** (pas une course) → Barcelone → Dallara F317 →
+Assetto Corsa → **Practice** (pas une course) → Barcelone → Abarth 500 →
 tu démarres. Le plugin du projet doit être actif, comme pour vos tests habituels.
 
 ## 3. Lancer le script
@@ -82,7 +84,7 @@ sera réglée trop prudente. Quelques sorties de piste ne gênent pas, continue.
 *Ce que tu dois voir pendant que tu roules*, une ligne toutes les 2 secondes :
 
 ```
-    1240 points | 218.4 km/h | lateral 14.80 m/s2 | freinage 12.30 m/s2
+    1240 points | 118.4 km/h | lateral 9.80 m/s2 | freinage 10.30 m/s2
 ```
 
 Les deux derniers chiffres doivent **monter** au fil des tours, au fur et à
@@ -100,28 +102,26 @@ fais que des courbes à fond, il nous manquera justement le chiffre important.
 **Ctrl+C** dans la fenêtre du script. Il affiche un résumé du genre :
 
 ```
-  ADHERENCE_LATERALE      14.08   (on avait mis 11.0)
-  ACCELERATION_MAX         5.10   (on avait mis 3.5)
-  FREINAGE_MAX            14.20   (on avait mis 10.0)
+  ADHERENCE_LATERALE       9.60   (on avait mis 11.0)
+  ACCELERATION_MAX         3.10   (on avait mis 3.5)
+  FREINAGE_MAX            10.40   (on avait mis 10.0)
 
   adherence laterale selon la vitesse :
-    0-100 km/h      14.08 m/s2   (1050 points)
-    100-180 km/h    17.59 m/s2   (1833 points)
-    180-250 km/h    21.11 m/s2   (1613 points)
-    250-400 km/h    23.85 m/s2   (1180 points)
+    0-60 km/h        9.60 m/s2   (1050 points)
+    60-100 km/h      9.80 m/s2   (1833 points)
+    100-140 km/h    10.10 m/s2   (1613 points)
 ```
 
-Si la colonne du milieu monte comme ci-dessus, c'est bon signe : c'est l'appui
-aérodynamique, et ça veut dire que tu as bien attaqué à toutes les vitesses.
-Si la tranche `0-100 km/h` est absente, tu n'es jamais passé assez lentement —
-c'est justement celle qu'il nous faut, donc refais un tour en passant par les
-parties lentes.
+Avec l'Abarth, les valeurs par tranche doivent rester **à peu près les mêmes**
+d'une ligne à l'autre (pas d'appui aérodynamique). Si la première tranche est
+absente, tu n'es jamais passé assez lentement : refais un tour en passant par
+les épingles.
 
 et enregistre **deux** fichiers dans `mesures/` : le resume
 (`adherence_....json`) et les points bruts (`points_....csv`). Envoie **les
 deux** — avec le brut on peut refaire les calculs sans te redemander un tour.
 
-**Envoie ce fichier à Wassim** (ou `git add mesures/ && git commit && git push`
+**Envoie les fichiers à Wassim** (ou `git add mesures/ && git commit && git push`
 si tu as accepté l'invitation sur le dépôt).
 
 ---
@@ -137,7 +137,7 @@ marchera.
 Python que vous utilisez déjà pour le gym (conda `p309`, ou votre Python 3.9).
 
 **« Pas assez de donnees exploitables »** → tu n'as pas roulé assez longtemps,
-ou la voiture est restée sous 54 km/h. Relance et fais quelques tours.
+ou la voiture est restée sous 29 km/h. Relance et fais quelques tours.
 
 **La voiture ne répond plus à ton volant** → ferme le script tout de suite et
 dis-le-nous. Il n'est pas censé toucher aux commandes, mais si ça arrive on veut

@@ -195,7 +195,11 @@ def resume(mesures):
 
     # On ne garde que les moments ou la voiture roule vraiment : a l'arret
     # ou au ralenti les accelerations ne veulent rien dire.
-    bon = v > 15.0
+    #
+    # Le plancher etait a 15 m/s (54 km/h), ce qui convenait a une F3. Avec
+    # une Abarth 500 une epingle se prend vers 40-50 km/h : on jetait donc
+    # pile les points qui nous interessent. 8 m/s = 29 km/h.
+    bon = v > 8.0
     if bon.sum() < 50:
         return None
     a_lat, a_long = a_lat[bon], a_long[bon]
@@ -209,7 +213,10 @@ def resume(mesures):
     # croirait l'avoir aussi dans les virages lents — ou il sortirait.
     # On mesure donc PAR TRANCHE DE VITESSE, et on garde la valeur des
     # virages lents comme reglage, qui est la plus prudente.
-    tranches = [(0, 100), (100, 180), (180, 250), (250, 400)]
+    # Tranches calees sur une voiture de route (l'Abarth 500 plafonne vers
+    # 200 km/h). Les anciennes (jusqu'a 400) etaient faites pour la F3 et
+    # auraient laisse les trois dernieres vides.
+    tranches = [(0, 60), (60, 100), (100, 140), (140, 220)]
     par_vitesse = {}
     for bas, haut in tranches:
         dedans = (v * 3.6 >= bas) & (v * 3.6 < haut)
@@ -221,7 +228,9 @@ def resume(mesures):
 
     # Le 99e centile plutot que le maximum : un seul point aberrant
     # (un trottoir, un choc) suffirait a fausser le maximum.
-    lentes = par_vitesse.get("0-100 km/h") or par_vitesse.get("100-180 km/h")
+    # On prend la tranche la plus lente qui existe : les tranches sont
+    # rangees dans l'ordre croissant, donc c'est la premiere.
+    lentes = list(par_vitesse.values())[0] if par_vitesse else None
     adherence_reglage = (lentes["adherence_laterale"] if lentes
                          else float(np.percentile(a_lat, 99)))
 
