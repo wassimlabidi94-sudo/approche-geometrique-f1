@@ -133,11 +133,27 @@ RAYON_MINI_PLAUSIBLE = 5.0      # m, en dessous on considere que le fichier ment
 #  5. L'ENTRAINEMENT
 # =====================================================================
 
-CIRCUITS_ENTRAINEMENT = ("indianapolis_sp", "monza")
-#   plus tard : ("monza", "imola", "ks_barcelona-layout_gp", ...)
-#   et surtout des traces generes au hasard, pour la generalisation
+# Cinq circuits pour apprendre, cinq gardes de cote pour tester.
+# Maintenant que l'agent ne lit plus la carte, l'entrainement sur
+# plusieurs circuits a un sens : il ne peut plus en memoriser un, donc
+# la variete le pousse a lire ses capteurs.
+# On a choisi les cinq pour couvrir large (chiffres mesures) :
+#   monza        5788 m, rayon mini 10 m, largeur 10,3 m   rapide
+#   imola        4901 m, rayon mini 10 m, largeur 11,1 m
+#   barcelone    4645 m, rayon mini  9 m, largeur 12,5 m
+#   china-gp     5495 m, rayon mini  5 m, largeur 15,7 m   large
+#   thunderhill  2666 m, rayon mini  6 m, largeur 13,2 m   court et tortueux
+CIRCUITS_ENTRAINEMENT = ("monza", "imola", "ks_barcelona-layout_gp",
+                         "china-gp",
+                         "thunderhill_raceway_park-twomilewest")
 
-CIRCUIT_TEST = "ks_laguna_seca"  # jamais vu pendant l'entrainement
+# Jamais vus pendant l'entrainement, pour le critere FC2 :
+#   ks_laguna_seca              3593 m, rayon mini  13 m
+#   monaco                      3379 m, rayon mini   5 m   le plus dur
+#   ks_silverstone-gp           5879 m, rayon mini  16 m   large et rapide
+#   ks_red_bull_ring-layout_gp  4309 m, rayon mini  11 m
+#   indianapolis_sp             4065 m, rayon mini 180 m   l'ovale
+CIRCUIT_TEST = "ks_laguna_seca"
 
 # Plafond de vitesse en km/h, ou None pour ne pas brider.
 # Bridee, la voiture garde une marge d'adherence enorme partout sauf dans
