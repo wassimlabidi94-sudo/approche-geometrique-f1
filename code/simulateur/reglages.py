@@ -210,7 +210,11 @@ GAMMA = 1.0 - 1.0 / (HORIZON_SECONDES * DECISIONS_PAR_SECONDE)
 # Sert a l'apprentissage progressif : on entraine d'abord sur un circuit
 # facile, puis on reprend le meme agent sur un circuit plus dur. Il garde
 # ce qu'il sait au lieu de tout reapprendre.
-REPRENDRE_DE = "indianapolis_sp/essai_013/meilleur.zip"
+# Remis a None : les agents d'avant recevaient 20 nombres, le nouveau en
+# recoit 13. Reprendre l'un d'eux ferait planter l'entrainement, parce que
+# la premiere couche du reseau n'a pas la bonne taille. On repart de zero.
+REPRENDRE_DE = None
+# ancien : "indianapolis_sp/essai_013/meilleur.zip"
 
 
 # =====================================================================
