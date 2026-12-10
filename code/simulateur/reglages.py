@@ -26,6 +26,20 @@
 # Le pilote scripte, lui, anticipe sur 400 m : c'est ce qui lui permet de boucler.
 DISTANCES_REGARD = [5, 10, 20, 40, 80, 150, 250, 400]
 
+# --- les capteurs de distance (les "yeux") -------------------------------
+# On copie la convention du gym Assetto pour que l'agent entraine ici
+# retrouve exactement le meme format dans le jeu.
+CAPTEURS_NOMBRE = 11        # nombre de rayons, impair (un pile dans l'axe)
+CAPTEURS_PORTEE = 200.0     # m, au dela on renvoie 200
+CAPTEURS_PAS_BORD = 2.0     # m entre deux points de bord. Mesure sur Monza,
+                            # par rapport au bord complet au metre :
+                            #   1 m : 142 us, erreur 0,00 m
+                            #   2 m :  86 us, erreur 0,08 m   <- choisi
+                            #   4 m :  62 us, erreur 0,68 m
+                            #   8 m :  48 us, erreur 5,06 m
+                            # 8 m coupe les epingles, 2 m est le bon
+                            # compromis.
+
 # Valeurs servant a ramener les nombres entre -1 et 1.
 # A ne changer que si on change de voiture ou de type de circuit.
 VITESSE_MAX_ECHELLE = 300.0     # km/h

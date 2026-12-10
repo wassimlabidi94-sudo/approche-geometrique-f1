@@ -3,8 +3,8 @@
 # pour pouvoir y brancher n'importe quel algorithme d'apprentissage.
 #
 # Gymnasium demande deux choses :
-#   reset()       -> nouvel essai, renvoie les 18 nombres
-#   step(action)  -> applique volant/gaz/frein, renvoie 18 nombres + note + fini
+#   reset()       -> nouvel essai, renvoie les 13 nombres
+#   step(action)  -> applique volant/gaz/frein, renvoie 13 nombres + note + fini
 
 import os
 import sys
@@ -40,7 +40,7 @@ class Piste(gym.Env):
         self.etat = Etat(self.circuits[0])
         self.recompense = Recompense()
 
-        # ce que l'agent recoit : 18 nombres entre -1 et 1
+        # ce que l'agent recoit : 13 nombres entre -1 et 1 (voir etat.py)
         self.observation_space = spaces.Box(-1.0, 1.0, (self.etat.taille(),),
                                             dtype=np.float32)
         # ce qu'il renvoie : volant, accelerateur, frein

@@ -1,14 +1,21 @@
 # -*- coding: utf-8 -*-
 # Le pont entre Assetto Corsa et notre agent.
 #
-# Notre agent attend les 20 nombres decrits dans etat.py. Le jeu, lui,
+# Notre agent attend les 13 nombres decrits dans etat.py. Le jeu, lui,
 # envoie sa telemetrie brute. Ce fichier fait la traduction, dans les
 # deux sens :
 #
-#   jeu  ->  nos 20 nombres   (classe Pont, methode lire)
+#   jeu  ->  nos 13 nombres   (classe Pont, methode lire)
 #   agent -> commandes du jeu (classe Pont, methode commander)
 #
 # Rien n'est appris ici, c'est purement de la plomberie.
+#
+# A FAIRE quand on aura le jeu sous la main : les 11 distances sont pour
+# l'instant calculees par notre capteurs.py a partir de notre fichier de
+# circuit. Le gym en calcule deja les memes (state["sensors"], avec
+# enable_sensors: True dans config.yml) ; on a verifie que les deux
+# repondent pareil a 1 m pres sur Monza. Prendre celles du jeu serait
+# plus propre : le pont n'aurait alors plus besoin de notre fichier.
 
 import os
 import sys
@@ -48,7 +55,7 @@ HZ_JEU = 25
 
 
 class Pont:
-    """traduit la telemetrie d'Assetto en nos 20 nombres, et inversement"""
+    """traduit la telemetrie d'Assetto en nos 13 nombres, et inversement"""
 
     def __init__(self, nom_circuit=CIRCUIT_ASSETTO):
         self.circuit = Circuit(nom_circuit)
@@ -85,7 +92,7 @@ class Pont:
 
     # ---------------------------------------------------------------
     def lire(self, tel):
-        """telemetrie du jeu -> les 20 nombres de l'agent"""
+        """telemetrie du jeu -> les 13 nombres de l'agent"""
         s, ecart, cap = self._ou_suis_je(tel)
 
         yaw = float(tel["yaw"])
