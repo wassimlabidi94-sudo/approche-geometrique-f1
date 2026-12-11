@@ -69,12 +69,24 @@ LARGEUR_REF_ECHELLE = 20.0      # m
 
 # Ce qu'elle gagne par metre parcouru le long de l'axe.
 # C'est la seule chose positive : tout le reste est du malus.
-BONUS_AVANCE = 0.01
+#
+# Passe de 0.01 a 0.05 le 11/12. Avec les capteurs, l'agent tenait sur
+# la piste (60 a 96 % selon le circuit) mais roulait au pas : 142 m en
+# 240 s, soit 0,6 m/s, et aucun tour boucle en 5,5 millions de pas.
+# En regardant le bareme, il avait raison : une sortie coutait 30
+# points, soit 3000 m de travail, alors que rester immobile pendant
+# tout l'essai n'en coutait que 2,4. Ne pas bouger etait vraiment son
+# meilleur choix. Les trois reglages ci-dessous changent ensemble pour
+# que rouler vite redevienne payant.
+BONUS_AVANCE = 0.05
 
 # Ce qu'elle perd en sortant de la piste. L'essai s'arrete aussitot.
 #   - trop bas (ex: 5)   -> elle coupe les virages, sortir devient rentable
 #   - trop haut (ex: 500) -> elle devient peureuse et roule au pas
-MALUS_SORTIE = 30.0
+# Ramene de 30 a 10 le 11/12 : au nouveau tarif une sortie coute 200 m
+# de progres au lieu de 3000. Casser apres 500 m reste donc gagnant, ce
+# qui l'autorise a essayer d'aller vite.
+MALUS_SORTIE = 10.0
 
 # Ce qu'elle perd quand elle donne un coup de volant brusque.
 # Sert a obtenir une conduite propre, donc une trajectoire affichable.
@@ -91,9 +103,12 @@ MALUS_VOLANT = 0.0005
 # Et casser a 50 m de l'arrivee devient une vraie perte.
 BONUS_TOUR = 20.0
 
-# Petit cout du temps qui passe, a chaque pas.
+# Petit cout du temps qui passe, a chaque pas (50 fois par seconde).
 # Empeche la solution "je reste a l'arret, comme ca je ne sors jamais".
-MALUS_LENTEUR = 0.0002
+# Multiplie par 10 le 11/12 : a 0.0002 il ne coutait que 2,4 points pour
+# un essai entier, donc il n'empechait rien. A 0.002, ramper pendant les
+# 240 s coute 24 points, soit plus qu'une sortie.
+MALUS_LENTEUR = 0.002
 
 # Ce qu'elle perd en s'eloignant du milieu de la piste, par seconde et
 # en part de la place disponible (0 = collee a l'axe, 1 = au bord).
@@ -171,7 +186,10 @@ DUREE_UN_PAS_PHYSIQUE = 0.02             # 0.02 s = 50 fois par seconde, comme l
 #   400 000  ->  11 h de conduite simulee, environ 25 min de calcul
 # 1 000 000  ->  28 h,  environ 1 h
 # 3 000 000  ->  83 h,  environ 3 h
-NOMBRE_DECISIONS_ENTRAINEMENT = 2_000_000
+# 6 millions : environ 5 h sur le PC de Wassim (20 000 pas/min mesures).
+# On peut arreter en cours de route, l'agent est sauvegarde tous les
+# 150 000 pas dans etapes/ et le meilleur dans meilleur.zip.
+NOMBRE_DECISIONS_ENTRAINEMENT = 6_000_000
 #   50 000  -> quelques minutes, juste pour verifier que ca tourne
 #   500 000 -> une vraie premiere tentative
 #   2 000 000 -> pour viser un bon chrono
@@ -229,7 +247,10 @@ GAMMA = 1.0 - 1.0 / (HORIZON_SECONDES * DECISIONS_PAR_SECONDE)
 # Remis a None : les agents d'avant recevaient 20 nombres, le nouveau en
 # recoit 13. Reprendre l'un d'eux ferait planter l'entrainement, parce que
 # la premiere couche du reseau n'a pas la bonne taille. On repart de zero.
-REPRENDRE_DE = None
+# On repart de l'agent de 5,55 millions de pas : ce qu'il a appris pour
+# tenir sur la piste est bon a garder, c'est seulement sa facon de
+# compter les points qui change.
+REPRENDRE_DE = "monza/essai_016/etapes/agent_05550000.zip"
 # ancien : "indianapolis_sp/essai_013/meilleur.zip"
 
 
@@ -274,7 +295,12 @@ VITESSE_APPRENTISSAGE = 5e-5
 # True  -> on garde le pilote, on remet l'estimateur a zero. Il reapprend
 #          la nouvelle echelle en quelques milliers de pas, sans risque.
 # False -> on garde tout (a n'utiliser que si le bareme n'a pas change)
-OUBLIER_ANCIENNES_NOTES = False
+# A True le 11/12 : on vient de multiplier le bareme par 5, donc les
+# notes que l'estimateur du reseau a appris a prevoir n'ont plus rien a
+# voir avec celles qu'il va recevoir. On s'etait fait avoir en novembre
+# (il predisait 249 quand la verite etait 2,5). On le reinitialise ; la
+# politique, elle, est conservee.
+OUBLIER_ANCIENNES_NOTES = True
 
 
 # =====================================================================

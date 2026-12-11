@@ -1,0 +1,50 @@
+Entrainement de l'agent  -  essai n 018
+  circuits  : monza, imola, ks_barcelona-layout_gp, china-gp, thunderhill_raceway_park-twomilewest
+  entrees   : 13 nombres
+  sorties   : volant, accelerateur, frein
+  duree max : 240 s par essai
+  objectif  : 2 000 000 pas
+  horizon   : 0.990, soit environ 10 s de vision
+
+  rappel : le pilote scripte fait 2:41.34 a Monza. C'est la reference.
+  Ctrl+C pour arreter, l'agent sera sauvegarde.
+  reprise  : monza/essai_016/etapes/agent_00250000.zip
+  vitesse  : 5e-05
+
+    %    essais     pas    note moy   distance   sur piste   tours   meilleur tour
+  ----------------------------------------------------------------------------------
+    1%      20    26852       -13.2      220 m        55%       0      -  | china-  62%   326m | imola  80%   174m | ks_bar  25%    99m | monza   0%   117m | thunde  50%   203m
+    3%      40    53303       -14.6      225 m        50%       0      -  | china-  60%   297m | imola  50%   234m | ks_bar  38%   177m | monza   0%   186m | thunde  67%   162m
+    4%      60    75442       -15.8      212 m        46%       0      -  | china-  50%   252m | imola  57%   234m | ks_bar  33%   175m | monza   0%   186m | thunde  54%   179m
+    5%      80    95218       -15.2      205 m        48%       0      -  | china-  56%   269m | imola  52%   229m | ks_bar  31%   192m | monza  29%   238m | thunde  50%   171m
+    6%     100   117812       -16.9      201 m        42%       0      -  | china-  59%   261m | imola  52%   230m | ks_bar  33%   192m | monza  31%   211m | thunde  48%   152m
+    7%     120   137805       -17.1      178 m        42%       0      -  | china-  50%   297m | imola  52%   191m | ks_bar  27%   168m | monza  38%   204m | thunde  54%   158m
+    8%     140   160043       -17.2      168 m        42%       0      -  | china-  52%   294m | imola  44%   164m | ks_bar  28%   165m | monza  44%   216m | thunde  56%   159m
+    9%     160   175161       -16.6      174 m        44%       0      -  | china-  52%   295m | imola  44%   157m | ks_bar  24%   168m | monza  44%   204m | thunde  44%   148m
+   10%     180   199651       -17.6      174 m        40%       0      -  | china-  52%   270m | imola  44%   158m | ks_bar  28%   177m | monza  44%   189m | thunde  36%   135m
+   11%     200   219476       -15.8      192 m        46%       0      -  | china-  56%   258m | imola  44%   184m | ks_bar  36%   157m | monza  36%   176m | thunde  32%   145m
+   12%     220   231794       -19.0      139 m        36%       0      -  | china-  56%   258m | imola  32%   137m | ks_bar  40%   164m | monza  32%   146m | thunde  32%   137m
+   13%     240   251759       -19.7      129 m        34%       0      -  | china-  60%   268m | imola  32%   143m | ks_bar  36%   203m | monza  32%   147m | thunde  36%   138m
+   13%     260   265725       -20.7      142 m        30%       0      -  | china-  56%   235m | imola  28%   132m | ks_bar  40%   213m | monza  32%   141m | thunde  36%   137m
+   14%     280   284970       -20.5      166 m        30%       0      -  | china-  56%   206m | imola  24%   118m | ks_bar  40%   211m | monza  20%   124m | thunde  40%   139m
+   15%     300   302728       -20.7      141 m        30%       0      -  | china-  64%   194m | imola  20%   123m | ks_bar  36%   175m | monza  16%   124m | thunde  44%   140m
+   16%     320   326403       -16.8      154 m        44%       0      -  | china-  64%   184m | imola  24%   136m | ks_bar  32%   162m | monza  16%   122m | thunde  44%   134m
+   17%     340   348411       -18.4      163 m        38%       0      -  | china-  68%   198m | imola  24%   151m | ks_bar  36%   176m | monza  12%   131m | thunde  48%   129m
+   19%     360   383392       -14.3      199 m        52%       0      -  | china-  72%   218m | imola  40%   190m | ks_bar  32%   136m | monza  24%   152m | thunde  44%   123m
+   20%     380   396877       -16.7      175 m        44%       0      -  | china-  68%   216m | imola  40%   193m | ks_bar  32%   141m | monza  28%   173m | thunde  32%   115m
+   21%     400   418927       -19.6      171 m        34%       0      -  | china-  76%   260m | imola  40%   197m | ks_bar  28%   126m | monza  28%   178m | thunde  36%   136m
+   22%     420   433816       -23.5      155 m        20%       0      -  | china-  68%   250m | imola  40%   210m | ks_bar  28%   145m | monza  28%   173m | thunde  24%   123m
+   22%     440   447363       -24.7      153 m        16%       0      -  | china-  68%   253m | imola  36%   184m | ks_bar  16%   139m | monza  24%   161m | thunde  20%   116m
+   23%     460   461980       -25.3      139 m        14%       0      -  | china-  60%   255m | imola  28%   154m | ks_bar  20%   153m | monza  16%   140m | thunde  20%   108m
+   24%     480   474002       -23.0      141 m        22%       0      -  | china-  52%   230m | imola  24%   166m | ks_bar  16%   132m | monza  16%   133m | thunde  20%   112m
+   25%     500   495860       -21.7      161 m        26%       0      -  | china-  48%   241m | imola  20%   173m | ks_bar  20%   146m | monza   4%   120m | thunde  32%   131m
+   26%     520   512796       -21.6      190 m        26%       0      -  | china-  40%   265m | imola  20%   170m | ks_bar  20%   149m | monza   0%   110m | thunde  32%   127m
+   26%     540   526368       -23.3      184 m        20%       0      -  | china-  36%   272m | imola  20%   177m | ks_bar  16%   136m | monza   0%   112m | thunde  36%   127m
+   27%     560   543289       -23.0      164 m        22%       0      -  | china-  36%   247m | imola  20%   176m | ks_bar  16%   136m | monza   4%   111m | thunde  40%   126m
+   29%     580   572303       -19.2      146 m        36%       0      -  | china-  48%   261m | imola  20%   175m | ks_bar  16%   135m | monza  20%   136m | thunde  44%   130m
+   30%     600   591810       -16.2      154 m        46%       0      -  | china-  52%   242m | imola  20%   169m | ks_bar  20%   123m | monza  20%   136m | thunde  44%   128m
+   30%     620   607850       -17.8      157 m        40%       0      -  | china-  40%   203m | imola  20%   135m | ks_bar  24%   153m | monza  32%   138m | thunde  44%   127m
+   31%     640   624908       -20.2      133 m        32%       0      -  | china-  48%   198m | imola  16%   132m | ks_bar  32%   159m | monza  36%   118m | thunde  40%   110m
+   33%     660   653943       -19.1      142 m        36%       0      -  | china-  48%   180m | imola  28%   168m | ks_bar  28%   161m | monza  40%   132m | thunde  44%   108m
+   34%     680   670991       -18.4      172 m        38%       0      -  | china-  48%   172m | imola  28%   196m | ks_bar  32%   160m | monza  36%   134m | thunde  48%   115m
+   35%     700   693698       -18.8      193 m        36%       0      -  | china-  48%   170m | imola  28%   205m | ks_bar  40%   175m | monza  28%   128m | thunde  48%   115m

@@ -182,7 +182,10 @@ class Meilleur(BaseCallback):
 class Photos(BaseCallback):
     """sauvegarde l'agent a intervalles reguliers, pour le gif de progression"""
 
-    def __init__(self, dossier, total, combien=8):
+    # 40 jalons et non 8 : ils servent au gif de progression, mais aussi
+    # de points de reprise. Avec 8, une coupure fait perdre jusqu'a
+    # 250 000 pas ; avec 40, 50 000.
+    def __init__(self, dossier, total, combien=40):
         super().__init__()
         self.dossier = os.path.join(dossier, "etapes")
         os.makedirs(self.dossier, exist_ok=True)
