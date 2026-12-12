@@ -250,7 +250,11 @@ GAMMA = 1.0 - 1.0 / (HORIZON_SECONDES * DECISIONS_PAR_SECONDE)
 # On repart de l'agent de 5,55 millions de pas : ce qu'il a appris pour
 # tenir sur la piste est bon a garder, c'est seulement sa facon de
 # compter les points qui change.
-REPRENDRE_DE = "monza/essai_016/etapes/agent_05550000.zip"
+# On repart de zero : l'agent du 11/12 avait sature sa sortie de frein a
+# 1.00 et ne pouvait plus en sortir. Et de toute facon l'action a change
+# de forme (2 sorties au lieu de 3), donc son reseau n'a plus la bonne
+# taille.
+REPRENDRE_DE = None
 # ancien : "indianapolis_sp/essai_013/meilleur.zip"
 
 
@@ -274,6 +278,11 @@ REPRENDRE_DE = "monza/essai_016/etapes/agent_05550000.zip"
 #   3e-4  -> la valeur de depart, bien pour un agent neuf
 #   5e-5  -> six fois plus petit : pour affiner un agent qui marche deja
 VITESSE_APPRENTISSAGE = 5e-5
+
+# Combien l'agent est pousse a continuer d'explorer. A 0 (le defaut de
+# PPO) il peut se figer sur une seule facon de faire et ne plus jamais
+# en changer, ce qui nous est arrive : frein a fond en permanence.
+EXPLORATION = 0.01
 
 
 # =====================================================================

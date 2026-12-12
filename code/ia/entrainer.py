@@ -276,7 +276,13 @@ if __name__ == "__main__":
         agent = PPO("MlpPolicy", env, verbose=0,
                     n_steps=2048, batch_size=64,
                     learning_rate=R.VITESSE_APPRENTISSAGE,
-                    gamma=R.GAMMA)
+                    gamma=R.GAMMA,
+                    # ent_coef pousse l'agent a continuer d'essayer des
+                    # choses au lieu de se figer sur une seule facon de
+                    # faire. Il est a 0 par defaut, et c'est comme ca qu'on
+                    # s'est retrouve avec un agent qui freinait a fond sans
+                    # jamais ressayer autre chose.
+                    ent_coef=R.EXPLORATION)
     print("  vitesse  : %g" % R.VITESSE_APPRENTISSAGE)
     suivi = SuiviTerminal(tous=AFFICHER_TOUS, total_prevu=PAS_TOTAL,
                           fichier=os.path.join(DOSSIER, "entrainement.txt"))

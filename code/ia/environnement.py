@@ -43,8 +43,19 @@ class Piste(gym.Env):
         # ce que l'agent recoit : 13 nombres entre -1 et 1 (voir etat.py)
         self.observation_space = spaces.Box(-1.0, 1.0, (self.etat.taille(),),
                                             dtype=np.float32)
-        # ce qu'il renvoie : volant, accelerateur, frein
-        self.action_space = spaces.Box(-1.0, 1.0, (3,), dtype=np.float32)
+        # Ce qu'il renvoie : le volant, et UNE SEULE pedale.
+        #
+        # Avant il y en avait deux, gaz et frein, chacune entre 0 et 1, donc
+        # rien ne l'empechait d'appuyer sur les deux en meme temps. C'est
+        # exactement ce qu'il a fait : mesure le 12/12 sur l'agent de 2
+        # millions de pas, frein a 1.00 en permanence et gaz a 0.25. Il
+        # roulait a 1,9 km/h. Une sortie saturee a 1.00 ne produit presque
+        # plus de gradient, donc il ne pouvait plus en sortir.
+        #
+        # Avec une seule commande entre -1 et +1, le probleme disparait par
+        # construction : positif on accelere, negatif on freine, jamais les
+        # deux. C'est aussi ce que fait un pied dans une vraie voiture.
+        self.action_space = spaces.Box(-1.0, 1.0, (2,), dtype=np.float32)
 
         self.reset()
 
@@ -62,9 +73,15 @@ class Piste(gym.Env):
             s = float(self.np_random.uniform(0, self.circuit.longueur))
             ecart = float(self.np_random.uniform(-1.0, 1.0))
             angle = float(self.np_random.uniform(-0.15, 0.15))
-            vit = float(self.np_random.uniform(10, 40))
+            # Vitesse de depart ramenee de 10-40 m/s a 5-15 m/s (18 a
+            # 54 km/h) le 12/12. A 40 m/s, lache au hasard dans une epingle
+            # sans voir plus loin que ses capteurs, aucune action ne le
+            # sauve : une bonne part des essais etaient perdus d'avance et
+            # lui apprenaient qu'il faut freiner tout de suite. En partant
+            # lentement, aller vite redevient un choix qu'il fait.
+            vit = float(self.np_random.uniform(5, 15))
         else:
-            s, ecart, angle, vit = 0.0, 0.0, 0.0, 20.0
+            s, ecart, angle, vit = 0.0, 0.0, 0.0, 10.0
 
         self.voiture.reinitialiser(s=s, ecart=ecart, angle=angle, vitesse=vit)
         # SB3 relance un essai tout de suite apres la fin du precedent, donc on
@@ -80,9 +97,10 @@ class Piste(gym.Env):
 
     def step(self, action):
         volant = float(action[0])
-        # l'agent sort des valeurs entre -1 et 1 ; gaz et frein vont de 0 a 1
-        gaz = (float(action[1]) + 1.0) / 2.0
-        frein = (float(action[2]) + 1.0) / 2.0
+        # une seule pedale : positif = gaz, negatif = frein
+        pedale = float(action[1])
+        gaz = max(pedale, 0.0)
+        frein = max(-pedale, 0.0)
 
         note = 0.0
         sorti = False

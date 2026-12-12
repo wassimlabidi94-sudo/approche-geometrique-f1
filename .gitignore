@@ -4,3 +4,4 @@ __pycache__/
 historique.npz
 .vscode/
 resultats/
+__pycache__/

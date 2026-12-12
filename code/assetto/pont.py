@@ -125,16 +125,19 @@ class Pont:
     def commander(self, action):
         """action de l'agent -> (volant, gaz, frein) pour le jeu.
 
-        ATTENTION a l'echelle. Notre environnement.py ramene gaz et frein
-        entre 0 et 1, mais Assetto les attend entre -1 et 1, avec -1 pour
-        "rien du tout" (c'est la valeur par defaut dans leur DriverControls).
-        Les trois sorties de l'agent sont deja entre -1 et 1 : on les passe
-        donc telles quelles. Les convertir en 0..1 ferait rouler la voiture
-        a mi-gaz en permanence, frein compris.
+        Depuis le 12/12 l'agent n'a plus que DEUX sorties : le volant, et
+        une seule pedale entre -1 et +1 (positif on accelere, negatif on
+        freine). Il ne peut donc plus appuyer sur les deux a la fois.
+
+        ATTENTION a l'echelle. Assetto attend gaz et frein chacun entre -1
+        et 1, avec -1 pour "rien du tout" (c'est la valeur par defaut dans
+        leur DriverControls). Il faut donc etaler notre 0..1 sur -1..1,
+        sinon la voiture roulerait a mi-gaz en permanence, frein compris.
         """
         volant = float(np.clip(action[0] * ECHELLE_VOLANT, -1.0, 1.0))
-        gaz = float(np.clip(action[1], -1.0, 1.0))
-        frein = float(np.clip(action[2], -1.0, 1.0))
+        pedale = float(np.clip(action[1], -1.0, 1.0))
+        gaz = 2.0 * max(pedale, 0.0) - 1.0
+        frein = 2.0 * max(-pedale, 0.0) - 1.0
         return volant, gaz, frein
 
 
