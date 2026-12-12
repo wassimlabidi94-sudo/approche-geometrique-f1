@@ -142,10 +142,16 @@ def masque_piste(circuit, camera, pos, yaw, tangage=0.0, roulis=0.0,
     W, H = taille
     g, d = circuit.devant(circuit.plus_proche(pos[0], pos[1]), portee,
                           elargir, decaler)
+    g, d = _couper_au_plan_proche(g, d, camera, pos, yaw, tangage, roulis)
+    if len(g) < 2:
+        return np.zeros((H, W), np.uint8)
     pg, fg = camera.projeter(g, pos, yaw, tangage, roulis)
     pd_, fd = camera.projeter(d, pos, yaw, tangage, roulis)
-    bon = ((fg > 1.5) & (fd > 1.5)
-           & (fg < camera.portee_max) & (fd < camera.portee_max))
+    # On garde une tranche de piste des que l'un de ses deux bords est
+    # visible et a portee. Exiger les DEUX coupait le polygone en biais a
+    # l'exterieur des virages, ou le bord exterieur est bien plus loin que
+    # l'interieur.
+    bon = np.minimum(fg, fd) < camera.portee_max
     if bon.sum() < 3:
         return np.zeros((H, W), np.uint8)
     poly = np.concatenate([pg[bon], pd_[bon][::-1]])
@@ -160,6 +166,33 @@ def masque_piste(circuit, camera, pos, yaw, tangage=0.0, roulis=0.0,
             lignes = np.arange(H)[:, None]
             m[lignes >= limite[None, :]] = 0
     return m
+
+
+def _couper_au_plan_proche(g, d, camera, pos, yaw, tangage, roulis, mini=1.5):
+    """coupe les bordures juste devant la camera, au lieu de jeter les points.
+
+    Le point de bordure qui se trouve pile a cote de la voiture a une
+    profondeur nulle : il est a 90 degres, ni devant ni derriere. En le
+    jetant simplement, le masque ne commencait qu'a huit metres et il
+    manquait tout le premier plan. On coupe donc le contour a 1,5 m
+    devant la camera, en interpolant entre le dernier point derriere et
+    le premier devant, comme le fait n'importe quel moteur 3D.
+    """
+    _, fg = camera.projeter(g, pos, yaw, tangage, roulis)
+    _, fd = camera.projeter(d, pos, yaw, tangage, roulis)
+    devant = (fg > mini) & (fd > mini)
+    ou = np.flatnonzero(devant)
+    if len(ou) < 2:
+        return g[:0], d[:0]
+    i, j = ou[0], ou[-1] + 1
+    g2, d2 = g[i:j].copy(), d[i:j].copy()
+    if i > 0:                      # on prolonge vers l'arriere jusqu'au plan
+        for bord, prof, sortie in ((g, fg, g2), (d, fd, d2)):
+            a, b = prof[i - 1], prof[i]
+            if b > a:
+                t = (mini - a) / (b - a)
+                sortie[0] = bord[i - 1] + t * (bord[i] - bord[i - 1])
+    return g2, d2
 
 
 def recouvrement(a, b):

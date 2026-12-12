@@ -25,10 +25,10 @@ Calage de la caméra sur 24 images annotées d'une session, puis comparaison sur
 **100 images d'une autre session, jamais utilisée pour le calage** :
 
 ```
-IoU        0.898
-précision  0.944      (mes pixels de piste qui en sont vraiment)
-rappel     0.949      (vos pixels de piste que je retrouve)
-86 % des images au-dessus de 0.85
+IoU        0.913
+précision  0.942      (mes pixels de piste qui en sont vraiment)
+rappel     0.968      (vos pixels de piste que je retrouve)
+93 % des images au-dessus de 0.85, la pire à 0.73
 ```
 
 Voir `demonstration.png`.
@@ -39,17 +39,19 @@ humaine, mais pas de beaucoup, et elle ne fatigue pas.
 
 ## Là où les deux ne sont pas d'accord
 
-Une partie de l'écart n'est pas une erreur, c'est une différence de
-définition. Vos polygones suivent **l'asphalte**, dégagements compris. Les
-bordures du gym suivent **la piste** au sens du jeu, celle qui sert à décider
-si une voiture est sortie. Dans les virages à grand dégagement, vous annotez
-donc une zone plus large.
+On a d'abord cru à une différence de définition, nos bordures suivant la piste
+au sens du jeu et vos polygones l'asphalte. Vérification faite en reprojetant
+au sol les pixels en désaccord, c'était faux : 94 % d'entre eux tombaient dans
+la largeur de piste du jeu. C'était bien notre masque qui ratait de la piste.
 
-C'est une vraie question de conception, pas un détail : si la perception
-appelle « piste » le dégagement, le pilote s'autorisera à couper par là.
+La cause était une erreur de projection. Le point de bordure situé pile à côté
+de la voiture a une profondeur nulle, ni devant ni derrière, et il était donc
+jeté : le masque ne commençait qu'à huit mètres et tout le premier plan
+manquait. On coupe maintenant le contour à 1,5 m devant la caméra en
+interpolant, comme le fait n'importe quel moteur 3D.
 
-Le reste de l'écart vient du bord du capot, qui n'est pas net, et de la limite
-de portée au-delà de laquelle la piste passe derrière une bosse.
+Ce qui reste vient du bord du capot, qui n'est pas net, et des virages très
+serrés où la piste sort du champ.
 
 ## Utilisation
 
